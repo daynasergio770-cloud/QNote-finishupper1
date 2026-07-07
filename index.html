@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quantoom Note — путь до релиза</title>
+<style>
+:root{
+  --bg:#EDEAE3; --card:#F7F5EF; --ink:#26241F; --muted:#8A857B;
+  --line:#DFDACE; --track:#E2DDD1; --radius:14px;
+  /* QNote tab palette */
+  --green:#7CB342; --green-soft:#EAF2DE;
+  --yellow:#E6A700; --yellow-soft:#F7EFD6;
+  --blue:#29A8E0; --blue-soft:#DDF0FA;
+  --orange:#F08A24; --orange-soft:#FBEBD9;
+  --red:#E05341; --red-soft:#FADFDB;
+  --grey:#9E9A90; --grey-soft:#E9E5DB;
+  /* neutral accent used for progress + generic UI */
+  --accent:#7A756A; --accent-ink:#57534A; --accent-soft:#E7E3D9;
+  --ok:#7CB342;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:15px; line-height:1.55;
+}
+.wrap{max-width:580px; margin:0 auto; padding:20px 16px 112px}
+
+/* brand */
+.brand{display:flex; align-items:center; gap:11px; padding:4px 2px 18px}
+.brand-mark{flex:0 0 34px}
+.brand-name{font-size:19px; font-weight:700; letter-spacing:-.2px}
+.brand-sub{font-size:12px; color:var(--muted); margin-top:1px; letter-spacing:.02em}
+.brand .menu-btn{margin-left:auto; background:none; border:0; padding:6px; cursor:pointer; color:var(--ink)}
+h1{font-size:22px; font-weight:700; letter-spacing:-.3px; margin:0 0 5px}
+.lede{color:var(--muted); font-size:14px; margin:0 0 16px; max-width:44ch}
+
+/* project card */
+.project{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:15px; margin-bottom:14px}
+.project-top{display:flex; gap:14px; align-items:center}
+.state{flex:0 0 84px; width:84px; height:84px; border-radius:12px; overflow:hidden; background:#EFEADF; display:flex; align-items:center; justify-content:center}
+.state svg{display:block}
+.project-mid{flex:1; min-width:0}
+.phase-tag{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--green); background:var(--green-soft); color:#4E7A28; border-radius:9px; padding:5px 9px; font-size:12.5px; font-weight:600}
+.phase-note{font-size:12px; color:var(--muted); margin-top:8px}
+.ring{flex:0 0 80px; width:80px; height:80px; position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring-num{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1}
+.ring-num b{font-size:17px; font-weight:800; letter-spacing:-.3px}
+.ring-num span{font-size:8px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; margin-top:3px}
+.bar{height:7px; background:var(--track); border-radius:99px; margin:14px 0 8px; overflow:hidden}
+.bar>i{display:block; height:100%; width:0%; background:var(--green); border-radius:99px; transition:width .45s ease}
+.count{font-size:12.5px; color:var(--muted)}
+
+/* toolbar */
+.toolbar{display:flex; gap:8px; margin-bottom:14px}
+.chip{display:inline-flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:9px 13px; font-size:13.5px; font-weight:600; color:var(--ink); cursor:pointer}
+.chip:active{transform:scale(.97)}
+
+/* next step */
+.next{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--green); border-radius:var(--radius); padding:13px 15px; margin-bottom:14px; display:flex; align-items:center; gap:13px; cursor:pointer; transition:opacity .25s ease, transform .25s ease}
+.next:active{transform:scale(.99)}
+.next.swap{opacity:0; transform:translateY(-4px)}
+.next-body{flex:1; min-width:0}
+.next-tag{font-size:10px; letter-spacing:.16em; font-weight:800; color:#4E7A28; text-transform:uppercase; display:block; margin-bottom:3px}
+.next-task{font-size:14.5px; font-weight:600; line-height:1.35}
+.next-sec{font-size:12px; color:var(--muted); margin-top:3px}
+.next-go{flex:0 0 auto; color:var(--muted)}
+.next.all-done{border-left-color:var(--ok); cursor:default}
+.next.all-done .next-tag{color:var(--ok)}
+
+/* checkbox */
+.cb{appearance:none; -webkit-appearance:none; width:22px; height:22px; margin:0; border:1.5px solid #CBC3B4; border-radius:7px; background:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; transition:background .15s, border-color .15s}
+.cb:checked{background:var(--green); border-color:var(--green)}
+.cb:checked::after{content:""; width:11px; height:6px; border:2.2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translateY(-1px)}
+
+/* notes */
+.notes-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:15px; margin-bottom:14px; font-size:13.5px}
+.notes-card .scheme{color:var(--muted); margin:0 0 12px}
+.kv{display:flex; gap:10px; padding:8px 0; border-top:1px solid #F0EBE0}
+.kv b{flex:0 0 auto; color:var(--accent-ink); font-size:12.5px; min-width:104px}
+.kv span{color:#4A463F}
+
+/* sections */
+.section{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:10px; overflow:hidden}
+.sec-head{display:flex; align-items:center; gap:12px; padding:14px; cursor:pointer; user-select:none}
+.sec-icon{flex:0 0 30px; width:30px; height:30px; border-radius:9px; background:var(--sec-soft,var(--accent-soft)); color:var(--sec-color,var(--accent)); display:flex; align-items:center; justify-content:center}
+.sec-icon svg{width:17px; height:17px; display:block}
+.sec-title{flex:1; font-size:15px; font-weight:700; line-height:1.3}
+.sec-count{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.sec-count.full{color:var(--ok); font-weight:700}
+.sec-chev{flex:0 0 auto; color:var(--muted); transition:transform .2s}
+.section.open .sec-chev{transform:rotate(180deg)}
+.sec-body{display:none; border-top:1px solid var(--line); padding:2px 14px 8px}
+.section.open .sec-body{display:block}
+.task{display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid #F0EBE0}
+.task:last-child{border-bottom:0}
+.task .cb{margin-top:1px}
+.task label{cursor:pointer; min-width:0}
+.task-text{font-size:14px; display:block}
+.task .why{display:block; font-size:12.5px; color:var(--muted); margin-top:4px}
+.task .why b{color:#7A7266; font-weight:700}
+.task.done .task-text{color:var(--muted); text-decoration:line-through; text-decoration-color:#D8D1C3}
+body.hide-done .task.done{display:none}
+.task.flash{animation:flash 1.5s ease}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:transparent}}
+
+/* bottom nav */
+.nav{position:fixed; left:0; right:0; bottom:0; background:rgba(243,239,231,.94); backdrop-filter:blur(10px); border-top:1px solid var(--line); display:flex; padding:10px 8px calc(12px + env(safe-area-inset-bottom)); z-index:20}
+.nav-inner{display:flex; width:100%; max-width:580px; margin:0 auto}
+.nav button{flex:1; background:none; border:0; text-align:center; color:var(--muted); font-size:10.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; font-family:inherit}
+.nav button.active{color:var(--accent-ink)}
+.nav svg{width:22px; height:22px}
+
+/* menu sheet */
+.sheet-back{position:fixed; inset:0; background:rgba(26,24,21,.35); z-index:30; display:none}
+.sheet-back.show{display:block}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:31; background:var(--card); border-radius:20px 20px 0 0; padding:10px 16px calc(20px + env(safe-area-inset-bottom)); max-width:580px; margin:0 auto; transform:translateY(105%); transition:transform .25s ease}
+.sheet.show{transform:translateY(0)}
+.sheet-grip{width:38px; height:4px; border-radius:99px; background:#DAD3C4; margin:4px auto 12px}
+.sheet-item{display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; border-bottom:1px solid #F0EBE0; padding:14px 2px; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; font-family:inherit; text-align:left}
+.sheet-item:last-of-type{border-bottom:0}
+.sheet-item.danger{color:#A85A32}
+.sheet-note{font-size:12px; color:var(--muted); padding:10px 2px 0}
+#importFile{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important} html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+  <div class="brand">
+    <span class="brand-mark">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <!-- notebook: cover + spine binding + a single accent capsule -->
+        <rect x="6.5" y="4.5" width="21" height="25" rx="3" fill="#F7F5EF" stroke="#26241F" stroke-width="1.8"/>
+        <path d="M12 4.5v25" stroke="#26241F" stroke-width="1.6"/>
+        <circle cx="9.2" cy="9.5" r="1" fill="#26241F"/>
+        <circle cx="9.2" cy="14.5" r="1" fill="#26241F"/>
+        <circle cx="9.2" cy="19.5" r="1" fill="#26241F"/>
+        <circle cx="9.2" cy="24.5" r="1" fill="#26241F"/>
+        <rect x="15.5" y="12" width="9" height="3.2" rx="1.6" fill="#7CB342"/>
+        <rect x="15.5" y="17.5" width="7" height="3.2" rx="1.6" fill="#29A8E0"/>
+      </svg>
+    </span>
+    <div>
+      <div class="brand-name">Quantoom Note</div>
+      <div class="brand-sub">Stay in the now</div>
+    </div>
+    <button class="menu-btn" id="menuOpen" aria-label="Меню">
+      <svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <h1>От Figma до релиза PWA</h1>
+  <p class="lede">Один файл, который держит весь путь. Открой — увидь, где ты, и продолжи со следующего незакрытого шага.</p>
+
+  <div class="project">
+    <div class="project-top">
+      <div class="state">
+        <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <rect x="7" y="10" width="38" height="32" rx="3" stroke="#8C857A" stroke-width="1.6"/>
+          <path d="M26 10v32" stroke="#8C857A" stroke-width="1.6"/>
+          <circle cx="17" cy="26" r="3" fill="#7CB342"/>
+          <circle cx="35" cy="22" r="3" fill="#F08A24"/>
+          <circle cx="35" cy="31" r="3" fill="#29A8E0"/>
+        </svg>
+      </div>
+      <div class="project-mid">
+        <span class="phase-tag">
+          <svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="7" cy="7" r="1.6" fill="currentColor"/></svg>
+          Фаза 1 — React PWA
+        </span>
+        <div class="phase-note">Хардвер (Kickstarter → ODM) идёт после того, как софт подтвердит спрос.</div>
+      </div>
+      <div class="ring">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" stroke="var(--track)" stroke-width="6" fill="none"/>
+          <circle id="ringArc" cx="40" cy="40" r="34" stroke="var(--green)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" style="transition:stroke-dashoffset .45s ease"/>
+        </svg>
+        <div class="ring-num"><b id="pct">0%</b><span>пройдено</span></div>
+      </div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="count"><span id="doneN">0</span> из <span id="totalN">0</span> шагов закрыто</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="chip" id="expandAll" type="button">
+      <svg width="15" height="15" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span id="expandLabel">Развернуть всё</span>
+    </button>
+    <button class="chip" id="hideDone" type="button">
+      <svg width="15" height="15" viewBox="0 0 16 16"><path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M3 13L13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span id="hideLabel">Скрыть готовое</span>
+    </button>
+  </div>
+
+  <div class="next" id="nextCard" role="button" tabindex="0" aria-label="Следующий шаг">
+    <input class="cb" id="nextCheck" type="checkbox" aria-label="Отметить следующий шаг">
+    <div class="next-body">
+      <span class="next-tag">Следующий шаг</span>
+      <div class="next-task" id="nextTask">…</div>
+      <div class="next-sec" id="nextSec"></div>
+    </div>
+    <svg class="next-go" width="18" height="18" viewBox="0 0 18 18"><path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="notes-card">
+    <p class="scheme"><b style="color:var(--ink)">Путь в одну строку:</b> закончить экраны в Figma → чистая React-кодовая база (логика Pomodoro, физики тегов, анимаций сохраняется) → лендинг с scroll-рендерами → сбор аудитории → HAX-заявка → Kickstarter → ODM.</p>
+    <div class="kv"><b>Принцип</b><span>Спокойствие ≠ продуктивность. Нигде нет очков, стриков, рейтингов и вины.</span></div>
+    <div class="kv"><b>Метафора</b><span>Суперпозиция, коллапс, запутанность — как реально работает ум, а не маркетинг.</span></div>
+    <div class="kv"><b>Аудитория</b><span>Нейроотличные пользователи (прежде всего ADHD), которым линейные инструменты не подходят.</span></div>
+    <div class="kv"><b>Порядок риска</b><span>Софт первым — он дешевле и доказывает спрос до вложений в железо.</span></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="section" id="promptsSec">
+    <div class="sec-head" role="button" tabindex="0" style="--sec-color:var(--yellow);--sec-soft:var(--yellow-soft)">
+      <span class="sec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></span>
+      <span class="sec-title">Заметки к работе с Figma, Claude Code и Blender</span>
+      <span class="sec-count" style="visibility:hidden">0/0</span>
+      <svg class="sec-chev" width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sec-body" id="promptsBody"></div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <div class="nav-inner">
+    <button id="navPlan" class="active" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      План
+    </button>
+    <button id="navNext" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M10 8l5 4-5 4z" fill="currentColor"/></svg>
+      Дальше
+    </button>
+    <button id="navPrompts" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      Заметки
+    </button>
+    <button id="navMenu" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Меню
+    </button>
+  </div>
+</div>
+
+<div class="sheet-back" id="sheetBack"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-grip"></div>
+  <button class="sheet-item" id="exportBtn" type="button">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Сохранить прогресс в файл
+  </button>
+  <button class="sheet-item" id="importBtn" type="button">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 13V3M6 7l4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Загрузить прогресс из файла
+  </button>
+  <input type="file" id="importFile" accept="application/json">
+  <button class="sheet-item" id="collapseAll" type="button">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 6h12M4 10h12M4 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Свернуть все разделы
+  </button>
+  <button class="sheet-item danger" id="resetBtn" type="button">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Сбросить все галочки
+  </button>
+  <div class="sheet-note">Прогресс хранится в этом браузере. Файл — на случай, если чистишь кэш или переносишь на другое устройство.</div>
+</div>
+
+<script>
+/* ---------- ICONS (Lucide, MIT) ---------- */
+var ICONS={
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  folders:'<path d="M20 17a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.9a2 2 0 0 1-1.69-.9l-.81-1.2a2 2 0 0 0-1.67-.9H8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2Z"/><path d="M2 8v11a2 2 0 0 0 2 2h14"/>',
+  layout:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M9 9h12"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>',
+  code:'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+  monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  cpu:'<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/>',
+  rocket:'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91 0z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+  sprout:'<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+};
+
+/* ---------- DATA ---------- */
+var SECTIONS=[
+  {ic:"target",c:"green",title:"0. Зафиксировать, что строим",tasks:[
+    {t:"Записать формулу продукта одной фразой: QN снижает тревогу вокруг работы, а не выжимает продуктивность.",w:"Это защищает проект от сползания в очередной линейный тудушник."},
+    {t:"Закрепить главный сценарий: открыл день → бросил мысль в капсулу → при желании собрал → вернулся когда готов.",w:"Это ядро, вокруг него строятся все экраны."},
+    {t:"Зафиксировать, что MVP — маленький, но целостный: один рабочий сценарий важнее двадцати недоделанных экранов.",w:"Целостность решает; распылённость убивает релиз."},
+    {t:"Записать, что AI-функции (голос в капсулу, семантический поиск, авто-теги) уходят в v2.0 после первого живого фидбека.",w:"Подсказки и нуджи в MVP подорвали бы саму философию спокойствия."},
+  ]},
+  {ic:"folders",c:"grey",title:"1. Структура проекта и источники правды",tasks:[
+    {t:"Держать локальный проект в C:/Users/User/Documents/daily-planner как единственную рабочую копию.",w:"Одно место — меньше расхождений между версиями."},
+    {t:"Держать PRD.md, CLAUDE.md, PLAN.md актуальными в корне проекта.",w:"Claude Code опирается на них; расходящиеся файлы дают мусорный код."},
+    {t:"Считать Figma-файл (fileKey 07LBfzmV6t40FEePwBi0Lt) источником правды для генерации кода, а не текстовые промпты.",w:"Node-ссылки на блок — проверенный паттерн хендоффа, точнее словесных описаний."},
+    {t:"Приватные репозитории на GitHub для версионирования.",w:"Бесплатного плана хватает на текущем этапе; история изменений страхует."},
+    {t:"Завести файл решений, чтобы не переспоривать самой с собой одни и те же вопросы.",w:"Решения забываются; записанное экономит недели."},
+  ]},
+  {ic:"layout",c:"blue",title:"2. Экраны в Figma (доделать до кода)",tasks:[
+    {t:"Тип А — общий мастер-шаблон (одна сетка, те же блоки, меняется дата и состояние блоков).",w:"Today/Yesterday/Tomorrow/Upcoming/Previous наследуют один шаблон; рисуется по сути один экран."},
+    {t:"Today — довести до пиксельного финала как мастер-шаблон Типа А.",w:"Это референс стиля для всей системы и для Claude Code."},
+    {t:"Yesterday — та же раскладка, дата −1, состояния блоков за тот день.",w:"Наследует Today; отдельная отрисовка не нужна, только состояния."},
+    {t:"Tomorrow — та же раскладка, дата +1; проверить перенос PENDING (вчера не сделала → сегодня в Pending).",w:"Наследует Today; на нём же тестируется автоперенос между днями."},
+    {t:"Upcoming — навигация в будущее (мини-календарь будущих дат / пустые дни вперёд).",w:"Тот же каркас Типа А; открывает день по выбранной будущей дате."},
+    {t:"Previous — навигация в прошлое (мини-календарь прошлых дат).",w:"Тот же каркас Типа А; открывает день по выбранной прошлой дате."},
+    {t:"Тип Б — уникальные экраны (своя композиция, контент и логика, рисуются по очереди).",w:"Journal/Month/Actions/Challenges/Archive/Year не наследуют шаблон дня."},
+    {t:"Journal — отдельный таб: все Reflections/Pages за все дни в единой структуре (Collections + Tags).",w:"Не левая страница дня, а самостоятельный экран-архив записей; в будущем добавятся под-табы."},
+    {t:"Month — календарная сетка с «Today was»-капсулами; правая страница переключается Month Overview / Day Overview.",w:"Капсулы — переживания, не списки задач; это удерживает не-оценочный тон."},
+    {t:"— Month Overview: сетка привычек + Monthly To-Do + Presence-блок.",w:"Обзорное состояние правой страницы месяца."},
+    {t:"— Presence-блок: плавный area-график (ось на 31 точку) + кольцо «X / 31 дней заполнено».",w:"Наблюдение, а не оценка; заменил старый блок «в следующий месяц»."},
+    {t:"— Monthly To-Do: перенос стрелкой «→», тихо на следующий месяц, без счётчика вины; галочка гасит стрелку; long-press — тултип.",w:"Перенос не должен читаться как провал."},
+    {t:"Actions (Action Blocks) — отдельный экран (5 задач за 3 дня).",w:"Своя логика и композиция; независим от дня."},
+    {t:"Challenges — отдельный экран (треки, клеточки привычек).",w:"Своя сетка отметок; независим от дня."},
+    {t:"Archive — отдельный экран (нижняя кнопка).",w:"Тот самый экран из нижней навигации; уникальная композиция."},
+    {t:"Year — отдельный экран (нижняя кнопка).",w:"Годовой обзор; уникальная композиция."},
+    {t:"Canvas: вертикальная панель инструментов, слева по умолчанию, переключается влево/вправо стрелкой на самой панели.",w:"Под правшу и левшу без перекрытия контента."},
+    {t:"Notebook cover / tabs как статичный слой-рамка на всех экранах.",w:"Физический переплёт — общая ДНК всех экранов."},
+    {t:"Цвета табов из PRD: Today зелёный, Journal жёлтый, Month голубой, Yesterday св.-зелёный, Tomorrow оранжевый, Challenges красный, неактивные — серые.",w:"Активный день — яркий, остальные desaturated; возврат на Today красит всё обратно."},
+    {t:"Пройтись по всем экранам и убрать любые следы скоринга (стрики, проценты, звёзды, оценки месяца).",w:"Спокойствие ≠ продуктивность — это не разовое решение, а вычистка везде."},
+  ]},
+  {ic:"palette",c:"orange",title:"3. Дизайн-система и ассеты",tasks:[
+    {t:"Палитра продукта: кремовый фон, near-black текст, золото #f3d270, пастельные капсулы; акценты табов — зелёный/жёлтый/голубой/оранжевый/красный/серый.",w:"IPS полностью управляется разработчиком; тёплая сдержанная палитра проблем не даёт."},
+    {t:"Шрифты: Sayra (табы) + до 5 Google-шрифтов с кириллицей; Caveat — текст задач; Saira Condensed — заголовки.",w:"Кириллица обязательна; рукописный Caveat даёт «дневниковость»."},
+    {t:"Иконки Lucide (lucide-react), монохром через currentColor; плагин Lucide для плейсхолдеров в макетах.",w:"MIT-лицензия, единый вес, управляемый цвет — как иконки в этом файле."},
+    {t:"Собирать точные элементы (сетки, числа) прямо в Figma, а не генерацией ИИ.",w:"ИИ-генерация не держит пиксельную точность сеток и цифр."},
+    {t:"Сложные диаграммы делать в Whimsical AI, а не через Mermaid по Figma MCP.",w:"Mermaid через MCP ненадёжен на >2–3 уровнях вложенности или >~15 узлах."},
+  ]},
+  {ic:"code",c:"blue",title:"4. Перенос в чистую React-кодовую базу",tasks:[
+    {t:"Развернуть чистый проект: React PWA + Node.js + Supabase + Vercel.",w:"Свежая база без накопленного мусора старых экспериментов."},
+    {t:"Перенести существующую логику: Pomodoro, физику тегов, анимации — не переписывать с нуля.",w:"Рабочая логика уже проверена; терять её незачем."},
+    {t:"Framer Motion — переходы между табами (Smart Animate-скольжение из макетов).",w:"Совпадает с логикой переходов, заложенной в Figma."},
+    {t:"Matter.js 0.19.0 — физика капсул PENDING (плавающие, скруглённые пастельные пилюли).",w:"Два прототипа уже готовы: reverse-gravity и zero-gravity drift."},
+    {t:"Fabric.js — рисование Canvas/Journal.",w:"Отдельный слой под холст и рефлексии."},
+    {t:"Стилус: рисование/письмо поверх любого экрана; метки привязаны к своему дню, не глобальный слой.",w:"Как бумажный дневник — след остаётся на своей странице."},
+    {t:"Завершённые задачи: растворяются/лопаются с closure-анимацией, а не зачёркиваются.",w:"Меньше визуального шума (Зейгарник)."},
+    {t:"Мобайл: две отдельные страницы (левая/правая), переключение кнопкой на корешке, без скролла и свайпа.",w:"Разворот держит бумажную метафору на маленьком экране."},
+    {t:"Связать экраны между собой: табы сверху, боковые табы дней, клик по дню в Month/Journal открывает Today с той датой.",w:"Сначала экраны по отдельности, потом единый слой навигации."},
+    {t:"Проверить работу как PWA офлайн для уже созданных дней.",w:"Данные должны быть доступны без сети."},
+  ]},
+  {ic:"database",c:"green",title:"5. Данные, календарь, вложения",tasks:[
+    {t:"Supabase: хранение записей и фото-вложений со сжатием.",w:"Бэкенд и облако в одном месте; сжатие бережёт лимиты."},
+    {t:"Google Calendar OAuth только на чтение.",w:"Никаких лишних прав; чтение закрывает сценарий."},
+    {t:"Разделить локальное и облачное состояние так, чтобы офлайн не ломался.",w:"Синхронизация не должна ронять уже созданное."},
+    {t:"Проверить экспорт/бэкап пользовательских данных.",w:"Потеря записей убивает доверие к спокойному инструменту."},
+  ]},
+  {ic:"monitor",c:"orange",title:"6. Лендинг со scroll-рендерами",tasks:[
+    {t:"Переделать лендинг на scroll-driven последовательность кадров (Blender Cycles, скраб по скроллу, Apple-style).",w:"Реалистичность анодированного алюминия важнее realtime — Three.js тут проигрывает."},
+    {t:"Механика вейтлиста: введённые e-mail влетают в Pending-капсулу, «your spot is in superposition».",w:"Метафора работает и на маркетинге, не только в продукте."},
+    {t:"Собрать кадры из Blender и повесить на прокрутку.",w:"Готовая последовательность — половина ощущения от страницы."},
+    {t:"Форма захвата e-mail → автоматическое письмо → форма валидации.",w:"Модель подсмотрена у конкурентов; нужна аудитория до Kickstarter."},
+  ]},
+  {ic:"box",c:"grey",title:"7. 3D-модель устройства (Blender)",tasks:[
+    {t:"Собрать статичную закрытую модель устройства (Dina моделит; Claude даёт значения нод, свет, ракурсы).",w:"Сначала статика — рендеры для лендинга и HAX-артефакта."},
+    {t:"Материал: матовый анодированный алюминий, тёплый sand/greige/bone, тонкие равномерные рамки.",w:"Тёплое материальное направление 2026 (Teenage Engineering / reMarkable)."},
+    {t:"Затем оснастить петлю ригом через Empty как ось.",w:"Раскрытие книжки — отдельный шаг после статики."},
+    {t:"Физический 3D-печатный прототип-артефакт.",w:"HAX любит билдеров; артефакт в руках сильнее слайдов."},
+  ]},
+  {ic:"cpu",c:"blue",title:"8. Хардвер-спека под ODM",tasks:[
+    {t:"Форм-фактор: два IPS-экрана, книжка/фолд, центральная петля, алюминиевый корпус, клавиатура, дигитайзер Wacom EMR.",w:"Единая рамка модели устройства; кожаная обложка — отдельный аксессуар, не корпус."},
+    {t:"Заложить два отдельных слоя дигитайзера под два экрана.",w:"Двухэкранный EMR требует раздельных слоёв."},
+    {t:"IPS требует больше ЭМ-экранирования, чем e-ink; зона петли — мёртвая для стилуса by design.",w:"Физика EMR под IPS иная, чем под e-ink."},
+    {t:"Бумажное ощущение: matte/etched стекло + paperfeel-плёнка + полная ламинация — запросить у ODM явно.",w:"Это опции спеки, их надо проговорить, а не ждать по умолчанию."},
+    {t:"Идти через лицензирование Wacom EMR у ODM, не разрабатывать свой стилус.",w:"Собственный стилус — высокий риск; лицензия надёжнее."},
+  ]},
+  {ic:"file",c:"red",title:"9. HAX-заявка (SOSV, Newark)",tasks:[
+    {t:"Оформить заявку под тезис human health, а не продуктивность.",w:"HAX смотрит через здоровье; так рамка совпадает с их фокусом."},
+    {t:"Приложить физический 3D-печатный прототип как приоритетный артефакт.",w:"Билдерский артефакт — сильнейший аргумент для HAX."},
+    {t:"Собрать пакет заявки целиком.",w:"Rolling-набор; дедлайн — самодисциплина, не внешний срок."},
+  ]},
+  {ic:"shield",c:"grey",title:"10. Товарный знак и IP",tasks:[
+    {t:"Подать «Quantoom Note» в USPTO TEAS Plus по классам 009, 016, 042.",w:"Покрывает софт, печатное и услуги — рабочие классы продукта."},
+    {t:"Сверить существующий «Quantoom» (Phoenix Biosciences, Бельгия) — он в несвязанных классах.",w:"Риск конфликта низкий, но проверить нужно до подачи."},
+    {t:"Держать публичную видимость выше молчания: исполнение и лояльность сообщества не скопировать.",w:"Идею видно, но повторить экзекуцию нельзя."},
+  ]},
+  {ic:"rocket",c:"orange",title:"11. Kickstarter и аудитория",tasks:[
+    {t:"Собрать аудиторию заранее через вейтлист и лендинг.",w:"Kickstarter без прогретой аудитории не выстреливает."},
+    {t:"Настроить цепочку e-mail → автоответ → валидация.",w:"Автоматизация проверяет реальный интерес до кампании."},
+    {t:"Подготовить материалы кампании на базе рендеров устройства.",w:"Визуал устройства несёт большую часть убеждения."},
+  ]},
+  {ic:"sprout",c:"green",title:"12. Отложено до после MVP",tasks:[
+    {t:"AI-функции v2.0: голос в капсулу, семантический поиск, авто-теги — строго в духе спокойствия.",w:"Никаких чат-интерфейсов и нуджей, которые ломают тон."},
+    {t:"Распознавание рукописи: MyScript SDK, офлайн, поддержка кириллицы.",w:"Объём v2.0, не MVP."},
+    {t:"Аутрич: Aron Zakriya (первый фидбек), Andrei Doronichev (ментор, не инвестор), Alexei Krol (медиа/ментор).",w:"После готового MVP; Doronichev — как ментор, не как инвестор."},
+    {t:"Zubkov — платная консультация по gold foil/эмбоссингу в Illustrator.",w:"Точечная экспертиза под оформление, когда дойдёт черёд."},
+    {t:"Cartier Women's Initiative — когда у QN платящие пользователи и подходящие метрики.",w:"Сильная цель на будущее, не сейчас."},
+  ]},
+];
+
+var PROMPTS=[
+  {h:"Figma MCP — как забирать блок",body:"get_design_context по nodeId каждого блока — установленный паттерн.\nget_screenshot с enableBase64Response:True — для инлайн-рендера прямо в разговоре.\nСложные диаграммы — не через Mermaid по MCP, а в Whimsical AI (Mermaid рвётся на >2–3 уровнях вложенности или >~15 узлах)."},
+  {h:"Claude Code — как ставить задачу",body:"Промпты можно на русском.\nДержать PRD.md / CLAUDE.md / PLAN.md в проекте актуальными — код опирается на них.\nИсточник правды для генерации — Figma-файл (fileKey 07LBfzmV6t40FEePwBi0Lt) и node-ссылки на блок, а не текстовое описание."},
+  {h:"Blender — что просить у Claude",body:"Dina моделит сама; Claude даёт: значения материальных нод, схемы света, ракурсы рендера, веб-код.\nПорядок: сначала статичная закрытая модель → потом риг петли через Empty как ось.\nМатериал-цель: матовый анодированный алюминий, тёплый sand/greige/bone."},
+  {h:"Прототипы физики (уже есть)",body:"capsules-gravity.html: reverse gravity (y −0.18), блок Pending, капсулы летят вверх, высота 36px, спавн снизу, пилюли, пастель.\ncapsules-drift.html: zero-gravity дрейф, блок Today Was, капсулы плавают с периодическим нуджем, спавн снизу, те же визуальные параметры."},
+];
+
+/* ---------- BUILD DOM ---------- */
+(function build(){
+  var host=document.getElementById('sections');
+  var uid=0;
+  SECTIONS.forEach(function(sec,si){
+    var el=document.createElement('div');
+    el.className='section'; el.dataset.si=si;
+    var col=sec.c||'grey';
+    el.style.setProperty('--sec-color','var(--'+col+')');
+    el.style.setProperty('--sec-soft','var(--'+col+'-soft)');
+    var svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[sec.ic]||'')+'</svg>';
+    var body='';
+    sec.tasks.forEach(function(task){
+      uid++; var id='qn_'+uid;
+      body+='<div class="task"><input class="cb task-check" type="checkbox" data-id="'+id+'" id="'+id+'">'
+          +'<label for="'+id+'"><span class="task-text">'+task.t+'</span>'
+          +'<span class="why"><b>Зачем:</b> '+task.w+'</span></label></div>';
+    });
+    el.innerHTML='<div class="sec-head" role="button" tabindex="0">'
+      +'<span class="sec-icon">'+svg+'</span>'
+      +'<span class="sec-title">'+sec.title+'</span>'
+      +'<span class="sec-count"></span>'
+      +'<svg class="sec-chev" width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+      +'</div><div class="sec-body">'+body+'</div>';
+    host.appendChild(el);
+  });
+  var pb=document.getElementById('promptsBody');
+  PROMPTS.forEach(function(p){
+    var d=document.createElement('div'); d.className='prompt';
+    d.style.cssText='padding:12px 0 4px;border-top:1px solid #F0EBE0';
+    d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">'
+      +'<h4 style="margin:0;font-size:13.5px">'+p.h+'</h4>'
+      +'<button class="copy-btn" type="button" style="background:var(--accent-soft);color:var(--accent-ink);border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto">Копировать</button></div>'
+      +'<pre style="background:#F5F1E8;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;overflow:auto;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#3C382F;margin:0 0 10px">'+p.body+'</pre>';
+    pb.appendChild(d);
+  });
+  if(pb.firstChild) pb.firstChild.style.borderTop='0';
+})();
+
+/* ---------- LOGIC ---------- */
+(function(){
+  var LS_CHECKS='qn_finishup_checks', LS_UI='qn_finishup_ui';
+  var checks=[].slice.call(document.querySelectorAll('.task-check'));
+  var secEls=[].slice.call(document.querySelectorAll('#sections .section'));
+  var promptsSec=document.getElementById('promptsSec');
+  var nextCard=document.getElementById('nextCard');
+  var nextCheck=document.getElementById('nextCheck');
+  var nextTask=document.getElementById('nextTask');
+  var nextSec=document.getElementById('nextSec');
+  var ringArc=document.getElementById('ringArc');
+  var RING=213.6;
+  var current=null;
+
+  var ui={open:{},hideDone:false};
+  try{var s=localStorage.getItem(LS_UI); if(s) ui=JSON.parse(s);}catch(e){}
+  if(!ui.open) ui.open={};
+  secEls.forEach(function(_,si){ if(!(si in ui.open)) ui.open[si]=(si<3); });
+  if(!('pr' in ui.open)) ui.open.pr=false;
+
+  try{
+    var d=JSON.parse(localStorage.getItem(LS_CHECKS)||'{}');
+    checks.forEach(function(cb){ if(d[cb.dataset.id]) cb.checked=true; });
+  }catch(e){}
+
+  function saveChecks(){
+    var d={}; checks.forEach(function(cb){ d[cb.dataset.id]=cb.checked; });
+    try{localStorage.setItem(LS_CHECKS,JSON.stringify(d));}catch(e){}
+  }
+  function saveUI(){ try{localStorage.setItem(LS_UI,JSON.stringify(ui));}catch(e){} }
+
+  function findNext(){
+    for(var i=0;i<checks.length;i++){ if(!checks[i].checked) return checks[i]; }
+    return null;
+  }
+
+  function refresh(){
+    var done=checks.filter(function(c){return c.checked}).length;
+    var total=checks.length;
+    var pct=total?Math.round(done/total*100):0;
+    document.getElementById('doneN').textContent=done;
+    document.getElementById('totalN').textContent=total;
+    document.getElementById('pct').textContent=pct+'%';
+    document.getElementById('barFill').style.width=pct+'%';
+    ringArc.style.strokeDashoffset=(RING*(1-pct/100)).toFixed(1);
+
+    secEls.forEach(function(el,si){
+      el.classList.toggle('open',!!ui.open[si]);
+      var rows=[].slice.call(el.querySelectorAll('.task-check'));
+      var dn=rows.filter(function(c){return c.checked}).length;
+      var cnt=el.querySelector('.sec-count');
+      cnt.textContent=dn+'/'+rows.length;
+      cnt.classList.toggle('full',dn===rows.length&&rows.length>0);
+      rows.forEach(function(cb){
+        cb.closest('.task').classList.toggle('done',cb.checked);
+      });
+    });
+    promptsSec.classList.toggle('open',!!ui.open.pr);
+
+    current=findNext();
+    if(current){
+      nextCard.classList.remove('all-done');
+      nextCheck.style.display=''; nextCheck.checked=false;
+      var row=current.closest('.task');
+      nextTask.textContent=row.querySelector('.task-text').textContent;
+      nextSec.textContent=current.closest('.section').querySelector('.sec-title').textContent;
+    }else{
+      nextCard.classList.add('all-done');
+      nextCheck.style.display='none';
+      nextTask.textContent='Все шаги закрыты 🏁';
+      nextSec.textContent='Путь до релиза пройден.';
+    }
+    document.getElementById('hideLabel').textContent=ui.hideDone?'Показать готовое':'Скрыть готовое';
+    document.body.classList.toggle('hide-done',ui.hideDone);
+    var anyClosed=secEls.some(function(_,si){return !ui.open[si]});
+    document.getElementById('expandLabel').textContent=anyClosed?'Развернуть всё':'Свернуть всё';
+  }
+
+  checks.forEach(function(cb){
+    cb.addEventListener('change',function(){ saveChecks(); refresh(); });
+  });
+
+  secEls.forEach(function(el,si){
+    var head=el.querySelector('.sec-head');
+    function toggle(){ ui.open[si]=!ui.open[si]; saveUI(); refresh(); }
+    head.addEventListener('click',toggle);
+    head.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} });
+  });
+  (function(){
+    var head=promptsSec.querySelector('.sec-head');
+    function toggle(){ ui.open.pr=!ui.open.pr; saveUI(); refresh(); }
+    head.addEventListener('click',toggle);
+    head.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();} });
+  })();
+
+  nextCheck.addEventListener('click',function(e){e.stopPropagation();});
+  nextCheck.addEventListener('change',function(){
+    if(!current) return;
+    var c=current;
+    nextCard.classList.add('swap');
+    setTimeout(function(){
+      c.checked=true; saveChecks(); refresh();
+      nextCard.classList.remove('swap');
+    },220);
+  });
+  function goToNext(){
+    if(!current) return;
+    var el=current.closest('.section');
+    var si=secEls.indexOf(el);
+    if(si>=0){ ui.open[si]=true; saveUI(); refresh(); }
+    var row=current.closest('.task');
+    row.scrollIntoView({behavior:'smooth',block:'center'});
+    row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+  }
+  nextCard.addEventListener('click',goToNext);
+  nextCard.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();goToNext();} });
+
+  document.getElementById('expandAll').addEventListener('click',function(){
+    var anyClosed=secEls.some(function(_,si){return !ui.open[si]});
+    secEls.forEach(function(_,si){ ui.open[si]=anyClosed; });
+    ui.open.pr=anyClosed;
+    saveUI(); refresh();
+  });
+  document.getElementById('hideDone').addEventListener('click',function(){
+    ui.hideDone=!ui.hideDone; saveUI(); refresh();
+  });
+
+  var sheet=document.getElementById('sheet'), back=document.getElementById('sheetBack');
+  function openSheet(){ sheet.classList.add('show'); back.classList.add('show'); }
+  function closeSheet(){ sheet.classList.remove('show'); back.classList.remove('show'); }
+  document.getElementById('menuOpen').addEventListener('click',openSheet);
+  document.getElementById('navMenu').addEventListener('click',openSheet);
+  back.addEventListener('click',closeSheet);
+
+  document.getElementById('exportBtn').addEventListener('click',function(){
+    var d={}; checks.forEach(function(cb){d[cb.dataset.id]=cb.checked});
+    var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='quantoom_finishup_progress.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    closeSheet();
+  });
+  var importFile=document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click',function(){ importFile.click(); });
+  importFile.addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);
+        if(!d||typeof d!=='object') throw 0;
+        checks.forEach(function(cb){ cb.checked=!!d[cb.dataset.id]; });
+        saveChecks(); refresh(); closeSheet();
+      }catch(err){ alert('Не удалось прочитать файл. Нужен JSON, сохранённый из этого плана.'); }
+      e.target.value='';
+    };
+    r.readAsText(f);
+  });
+  document.getElementById('collapseAll').addEventListener('click',function(){
+    secEls.forEach(function(_,si){ ui.open[si]=false; });
+    ui.open.pr=false; saveUI(); refresh(); closeSheet();
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if(!confirm('Сбросить все галочки? Это нельзя отменить (кроме загрузки из файла).')) return;
+    checks.forEach(function(cb){cb.checked=false});
+    saveChecks(); refresh(); closeSheet();
+  });
+
+  document.getElementById('navPlan').addEventListener('click',function(){
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  document.getElementById('navNext').addEventListener('click',goToNext);
+  document.getElementById('navPrompts').addEventListener('click',function(){
+    ui.open.pr=true; saveUI(); refresh();
+    promptsSec.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  [].forEach.call(document.querySelectorAll('.copy-btn'),function(btn){
+    btn.addEventListener('click',function(){
+      var pre=btn.closest('.prompt').querySelector('pre');
+      function done(){ btn.textContent='Скопировано ✓'; setTimeout(function(){btn.textContent='Копировать'},1600); }
+      function fallback(){
+        var ta=document.createElement('textarea'); ta.value=pre.textContent;
+        document.body.appendChild(ta); ta.select();
+        try{document.execCommand('copy'); done();}catch(e){}
+        ta.remove();
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(pre.textContent).then(done,fallback);
+      else fallback();
+    });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
